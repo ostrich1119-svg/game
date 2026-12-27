@@ -1059,4 +1059,51 @@ body.decorate #selBar.show{display:flex}
  setInterval(sync,250);sync();
 })();
 </script>
+
+<style>
+#selBar{flex-wrap:wrap}
+#selBar .sbRow2{flex:1 1 100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#selBar .sbRow2 button{min-height:42px}
+#selBar label{font-size:12px;font-weight:800;display:flex;align-items:center;gap:3px}
+#selBar input[type=number]{width:58px;min-height:40px;border:0;border-radius:9px;padding:4px;font-size:14px}
+#selBar .sbGrid{font-size:12px;font-weight:700;opacity:.9}
+</style>
+<script>
+/* v9b: layer / coordinates / grid in visible bar */
+(function(){
+ var bar=document.getElementById('selBar');if(!bar)return;
+ var row=document.createElement('div');row.className='sbRow2';
+ row.innerHTML='<button id="sbLayerBack" type="button">⬇️ 到后面</button>'+
+  '<button id="sbLayerFront" type="button">⬆️ 到前面</button>'+
+  '<label>X% <input id="sbX" type="number" step="0.5" min="0" max="100"></label>'+
+  '<label>Y% <input id="sbY" type="number" step="0.5" min="0" max="100"></label>'+
+  '<button id="sbSnap" type="button">▦ 网格吸附：关</button>'+
+  '<span class="sbGrid" id="sbGrid"></span>';
+ bar.appendChild(row);
+ function P(){try{return (typeof sel!=='undefined'&&sel!=null)?placed[sel]:null}catch(e){return null}}
+ document.getElementById('sbLayerBack').onclick=function(){if(typeof layerBy==='function')layerBy(-1)};
+ document.getElementById('sbLayerFront').onclick=function(){if(typeof layerBy==='function')layerBy(1)};
+ ['sbX','sbY'].forEach(function(id){
+  document.getElementById(id).addEventListener('change',function(){
+   var p=P();if(!p)return;
+   if(id==='sbX')p.x=Math.min(100,Math.max(0,+this.value||0));
+   else p.y=Math.min(100,Math.max(4,+this.value||0));
+   try{snapPos(p);draw();persist()}catch(e){}
+  });
+ });
+ document.getElementById('sbSnap').onclick=function(){
+  var c=document.getElementById('snap');
+  if(c){c.checked=!c.checked;c.dispatchEvent(new Event('change'))}
+ };
+ setInterval(function(){
+  var p=P();if(!p)return;
+  var x=document.getElementById('sbX'),y=document.getElementById('sbY');
+  if(document.activeElement!==x)x.value=(+p.x).toFixed(1);
+  if(document.activeElement!==y)y.value=(+p.y).toFixed(1);
+  var c=document.getElementById('snap');
+  document.getElementById('sbSnap').textContent='▦ 网格吸附：'+(c&&c.checked?'开':'关');
+  try{var g=toGrid(p);document.getElementById('sbGrid').textContent='格 i='+g[0].toFixed(1)+' j='+g[1].toFixed(1)+' · 层级 '+((p.z||0)>0?'+':'')+(p.z||0)}catch(e){}
+ },300);
+})();
+</script>
 </body></html>
