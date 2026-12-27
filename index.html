@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小房间游戏·v8</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小房间游戏·v9</title>
 <style>body{margin:0;font-family:sans-serif;background:#2d3a51;color:#fff}header{padding:10px;display:flex;gap:8px;flex-wrap:wrap}button,select,input{padding:8px;border-radius:10px;border:0}#room{height:50vh;background:linear-gradient(180deg,#54688c,#3d4f73 55%,#33445f);display:flex;align-items:center;justify-content:center;overflow:hidden}#stage{position:relative;height:100%;aspect-ratio:1026/728;max-width:100%;touch-action:none}#shell{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.it{position:absolute;cursor:grab;image-rendering:pixelated;transform-origin:50% 100%}.sel{outline:3px solid #ff8fab}#pal{display:grid;grid-template-columns:repeat(auto-fill,84px);gap:8px;padding:10px;max-height:32vh;overflow:auto}.p{background:#fff2;border-radius:12px;padding:4px;text-align:center;font-size:11px;cursor:pointer}.p img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated}#char{position:absolute;z-index:9999;width:10.03%;aspect-ratio:32/42;image-rendering:pixelated;transform:translate(-50%,-100%);pointer-events:none}
 
 #tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#3a4a68;font-size:13px}
@@ -89,7 +89,7 @@ header button:disabled{opacity:.45;cursor:default} #tools button:disabled,#tools
 <button id=newBtn style="display:none">删掉存档，重新开始</button>
 </div></div>
 <div id=toast></div>
-<header><b>🏠 小房间游戏·v8</b><span id=hud style="font-weight:700;background:#0004;padding:7px 12px;border-radius:999px">🪙 2000</span><button id=goBtn onclick=togglePlace() style="background:#ff8fab;color:#fff;font-weight:800">☕ 去咖啡馆</button><button id=shopToggle onclick=toggleShop()>🛒 家具商店：开</button><button onclick=openCreator(false)>👤 换角色</button><label>房间 <select id=roomSel></select></label><select id=cat></select><input id=q placeholder=搜索><button id=flipBtn onclick=flip() title="只左右镜像，不切换正背面">翻转</button><button id=frontBackBtn onclick=toggleBack() title="只切换正背面，不镜像" disabled>正背面切换</button><button id=delBtn onclick=del()>卖出/删除</button><button onclick=save()>保存</button><button onclick=exportLayout()>导出布局</button><button onclick=importLayout()>导入布局</button><input id=layoutFile type=file accept=".json,application/json" style="display:none"><button onclick=newGame()>重新开始</button><span id=info></span></header>
+<header><b>🏠 小房间游戏·v9</b><span id=hud style="font-weight:700;background:#0004;padding:7px 12px;border-radius:999px">🪙 2000</span><button id=goBtn onclick=togglePlace() style="background:#ff8fab;color:#fff;font-weight:800">☕ 去咖啡馆</button><button id=shopToggle onclick=toggleShop()>🛒 家具商店：开</button><button onclick=openCreator(false)>👤 换角色</button><label>房间 <select id=roomSel></select></label><select id=cat></select><input id=q placeholder=搜索><button id=flipBtn onclick=flip() title="只左右镜像，不切换正背面">翻转</button><button id=frontBackBtn onclick=toggleBack() title="只切换正背面，不镜像" disabled>正背面切换</button><button id=delBtn onclick=del()>卖出/删除</button><button onclick=save()>保存</button><button onclick=exportLayout()>导出布局</button><button onclick=importLayout()>导入布局</button><input id=layoutFile type=file accept=".json,application/json" style="display:none"><button onclick=newGame()>重新开始</button><span id=info></span></header>
 <div id=tools>
 <span class=lab>选中</span><span id=selName>未选中（点一件素材）</span>
 <button id=shrinkBtn onclick="scaleBy(.9)">－ 缩小</button>
@@ -969,6 +969,94 @@ body.decorate .catPet,body.decorate #neighbor{pointer-events:none}
    if(window.__enterGame)__enterGame();
   }
  }catch(e){console.warn(e)}
+})();
+</script>
+
+<style>
+/* v9 visible selected-furniture controls (mobile decorate) */
+#selBar{position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:9600;display:none;align-items:center;gap:6px;background:#2d3a51f2;border:2px solid #ff8fab;border-radius:16px;padding:8px;box-shadow:0 8px 24px #0009;color:#fff}
+body.decorate #selBar.show{display:flex}
+#selBar button{flex:0 0 auto;min-width:48px;min-height:48px;padding:6px 8px;border:0;border-radius:12px;background:#ffffff26;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+#selBar button:active{background:#ff8fab}
+#selBar button:disabled{opacity:.35}
+#selBar .sbName{flex:1 1 70px;min-width:54px;font-size:12px;font-weight:800;line-height:1.25;overflow:hidden}
+#selBar .sbScale{flex:2 1 110px;display:flex;align-items:center;gap:4px;min-width:100px}
+#selBar input[type=range]{flex:1;min-width:56px;height:36px;accent-color:#ff8fab}
+#selBar .sbPct{font-size:12px;font-weight:800;min-width:38px;text-align:center}
+@media(min-width:821px){#selBar{left:50%;right:auto;transform:translateX(-50%);width:min(760px,94vw);bottom:14px}}
+</style>
+<script>
+/* v9: floating scale/flip/back bar + two-finger pinch scale */
+(function(){
+ var bar=document.createElement('div');bar.id='selBar';
+ bar.innerHTML='<span class="sbName" id="sbName"></span>'+
+  '<button id="sbShrink" type="button">－<br>缩小</button>'+
+  '<span class="sbScale"><input id="sbRange" type="range" min="20" max="300" step="1" value="100" aria-label="家具缩放"><span class="sbPct" id="sbPct">100%</span></span>'+
+  '<button id="sbEnlarge" type="button">＋<br>放大</button>'+
+  '<button id="sbFlip" type="button">↔️<br>翻转</button>'+
+  '<button id="sbBack" type="button">🔄<br>正背面</button>';
+ document.body.appendChild(bar);
+ function P(){try{return (typeof sel!=='undefined'&&sel!=null&&typeof placed!=='undefined')?placed[sel]:null}catch(e){return null}}
+ function pct(p){if(!p.w0)p.w0=p.w||16;return Math.round((p.w||16)/p.w0*100)}
+ function sync(){
+  var p=P(),show=!!p&&document.body.classList.contains('decorate');
+  bar.classList.toggle('show',show);if(!p)return;
+  var nm=document.getElementById('sbName');
+  nm.textContent=(typeof cnName==='function'?cnName(p.n):p.n);
+  var pc=pct(p),r=document.getElementById('sbRange');
+  if(document.activeElement!==r)r.value=Math.min(300,Math.max(20,pc));
+  document.getElementById('sbPct').textContent=pc+'%';
+  var hb=(typeof hasBack==='function')&&hasBack(p);
+  var bb=document.getElementById('sbBack');bb.disabled=!hb;
+  bb.title=hb?'切换正面/背面':'这件暂时没有背面素材';
+  bb.innerHTML=hb?'🔄<br>正背面':'🔄<br>无背面';
+ }
+ function applyWidth(p){
+  var els=document.querySelectorAll('#stage .it');
+  if(els[sel])els[sel].style.width=(p.w||16)+'%';
+  document.getElementById('sbPct').textContent=pct(p)+'%';
+  try{syncTools()}catch(e){}
+ }
+ document.getElementById('sbShrink').onclick=function(){if(typeof scaleBy==='function')scaleBy(.85);sync()};
+ document.getElementById('sbEnlarge').onclick=function(){if(typeof scaleBy==='function')scaleBy(1.18);sync()};
+ document.getElementById('sbFlip').onclick=function(){if(typeof flip==='function')flip();sync()};
+ document.getElementById('sbBack').onclick=function(){
+   var p=P();if(p&&typeof hasBack==='function'&&!hasBack(p)){if(typeof toast==='function')toast('这件暂时没有背面素材，可以用翻转换方向');return}
+   if(typeof toggleBack==='function')toggleBack();sync()};
+ var range=document.getElementById('sbRange');
+ range.addEventListener('input',function(){
+   var p=P();if(!p)return;if(!p.w0)p.w0=p.w||16;
+   p.w=+Math.min(70,Math.max(1,p.w0*(+range.value)/100)).toFixed(2);
+   applyWidth(p);
+ });
+ range.addEventListener('change',function(){try{draw();persist()}catch(e){}sync()});
+ /* two-finger pinch on stage scales selected furniture */
+ var pts=new Map(),pinchD=0,pinchW=0;
+ function dist(){var a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
+ addEventListener('pointerdown',function(e){
+   if(!document.body.classList.contains('decorate'))return;
+   var st=document.getElementById('stage');if(!st||!st.contains(e.target))return;
+   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pts.size===2){var p=P();if(p){pinchD=dist();pinchW=p.w||16;e.preventDefault();e.stopPropagation()}}
+ },true);
+ addEventListener('pointermove',function(e){
+   if(!pts.has(e.pointerId))return;
+   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pts.size===2&&pinchD>0){
+     var p=P();if(!p)return;
+     e.preventDefault();e.stopPropagation();
+     if(!p.w0)p.w0=p.w||16;
+     p.w=+Math.min(Math.min(p.w0*3,70),Math.max(p.w0*.2,pinchW*dist()/pinchD)).toFixed(2);
+     applyWidth(p);range.value=Math.min(300,Math.max(20,pct(p)));
+   }
+ },{capture:true,passive:false});
+ function endPt(e){
+   var was=pts.size===2;pts.delete(e.pointerId);
+   if(was&&pts.size<2){pinchD=0;try{draw();persist()}catch(err){}sync()}
+ }
+ addEventListener('pointerup',endPt,true);
+ addEventListener('pointercancel',endPt,true);
+ setInterval(sync,250);sync();
 })();
 </script>
 </body></html>
