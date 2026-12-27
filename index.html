@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小房间游戏·v5</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小房间游戏·v6</title>
 <style>body{margin:0;font-family:sans-serif;background:#2d3a51;color:#fff}header{padding:10px;display:flex;gap:8px;flex-wrap:wrap}button,select,input{padding:8px;border-radius:10px;border:0}#room{height:50vh;background:linear-gradient(180deg,#54688c,#3d4f73 55%,#33445f);display:flex;align-items:center;justify-content:center;overflow:hidden}#stage{position:relative;height:100%;aspect-ratio:1026/728;max-width:100%;touch-action:none}#shell{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.it{position:absolute;cursor:grab;image-rendering:pixelated;transform-origin:50% 100%}.sel{outline:3px solid #ff8fab}#pal{display:grid;grid-template-columns:repeat(auto-fill,84px);gap:8px;padding:10px;max-height:32vh;overflow:auto}.p{background:#fff2;border-radius:12px;padding:4px;text-align:center;font-size:11px;cursor:pointer}.p img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated}#char{position:absolute;z-index:9999;width:10.03%;aspect-ratio:32/42;image-rendering:pixelated;transform:translate(-50%,-100%);pointer-events:none}
 
 #tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#3a4a68;font-size:13px}
@@ -89,7 +89,7 @@ header button:disabled{opacity:.45;cursor:default} #tools button:disabled,#tools
 <button id=newBtn style="display:none">删掉存档，重新开始</button>
 </div></div>
 <div id=toast></div>
-<header><b>🏠 小房间游戏·v5</b><span id=hud style="font-weight:700;background:#0004;padding:7px 12px;border-radius:999px">🪙 2000</span><button id=goBtn onclick=togglePlace() style="background:#ff8fab;color:#fff;font-weight:800">☕ 去咖啡馆</button><button id=shopToggle onclick=toggleShop()>🛒 家具商店：开</button><button onclick=openCreator(false)>👤 换角色</button><label>房间 <select id=roomSel></select></label><select id=cat></select><input id=q placeholder=搜索><button id=flipBtn onclick=flip() title="只左右镜像，不切换正背面">翻转</button><button id=frontBackBtn onclick=toggleBack() title="只切换正背面，不镜像" disabled>正背面切换</button><button id=delBtn onclick=del()>卖出/删除</button><button onclick=save()>保存</button><button onclick=exportLayout()>导出布局</button><button onclick=importLayout()>导入布局</button><input id=layoutFile type=file accept=".json,application/json" style="display:none"><button onclick=newGame()>重新开始</button><span id=info></span></header>
+<header><b>🏠 小房间游戏·v6</b><span id=hud style="font-weight:700;background:#0004;padding:7px 12px;border-radius:999px">🪙 2000</span><button id=goBtn onclick=togglePlace() style="background:#ff8fab;color:#fff;font-weight:800">☕ 去咖啡馆</button><button id=shopToggle onclick=toggleShop()>🛒 家具商店：开</button><button onclick=openCreator(false)>👤 换角色</button><label>房间 <select id=roomSel></select></label><select id=cat></select><input id=q placeholder=搜索><button id=flipBtn onclick=flip() title="只左右镜像，不切换正背面">翻转</button><button id=frontBackBtn onclick=toggleBack() title="只切换正背面，不镜像" disabled>正背面切换</button><button id=delBtn onclick=del()>卖出/删除</button><button onclick=save()>保存</button><button onclick=exportLayout()>导出布局</button><button onclick=importLayout()>导入布局</button><input id=layoutFile type=file accept=".json,application/json" style="display:none"><button onclick=newGame()>重新开始</button><span id=info></span></header>
 <div id=tools>
 <span class=lab>选中</span><span id=selName>未选中（点一件素材）</span>
 <button id=shrinkBtn onclick="scaleBy(.9)">－ 缩小</button>
@@ -131,14 +131,15 @@ let placed=store[roomName]||null;
 const byName={};ITEMS.forEach(i=>{if(!byName[i.n])byName[i.n]=i});Object.keys(store).forEach(r=>{if(Array.isArray(store[r]))store[r]=store[r].filter(p=>byName[p.n]).map(p=>({...p,s:(byName[p.n]||{}).s}))});if(Array.isArray(store[roomName]))placed=store[roomName];['stand_down','stand_left','stand_right','stand_up','walk_down_01','walk_down_02','walk_down_03','walk_down_04'].forEach(n=>{if(!byName[n]&&byName['char_a_'+n])byName[n]=byName['char_a_'+n]});
 const CAFE_LAYOUT=[{"f":1,"n":"cafe_counter_main","order":0,"w":16,"w0":16,"x":31.73,"y":41.74,"z":-1},{"f":1,"n":"cafe_counter_l_shape","order":1,"w":16,"w0":16,"x":54.57,"y":44.53,"z":0},{"f":-1,"n":"cafe_cup_storage_rack","order":2,"w":10.49,"w0":16,"x":83.96,"y":58.7,"z":0},{"f":1,"n":"cafe_coffee_counter_corner","order":3,"w":19.36,"w0":16,"x":44.37,"y":54.19,"z":0},{"f":1,"n":"cafe_plant_large","order":4,"w":8.5,"w0":16,"x":35.84,"y":56.55,"z":0},{"f":1,"n":"cafe_cup_washer","order":5,"w":6.2,"w0":16,"x":35.69,"y":25.22,"z":9},{"f":1,"n":"cafe_storage_cabinet","order":6,"w":10.38,"w0":16,"x":41.32,"y":32.09,"z":0},{"f":1,"n":"cafe_coffee_machine","order":7,"w":6.2,"w0":16,"x":27.92,"y":31.66,"z":4},{"f":1,"n":"cafe_rug","order":8,"w":16,"w0":16,"x":49.24,"y":55.69,"z":-1},{"f":1,"n":"cafe_side_table_small","order":9,"w":11.54,"w0":16,"x":49.54,"y":82.73,"z":0},{"f":1,"n":"cafe_table_four","order":10,"w":11.32,"w0":16,"x":68.42,"y":68.78,"z":0},{"f":1,"n":"cafe_chair_wood_single","order":11,"w":9.44,"w0":16,"x":56.85,"y":76.72,"z":-1},{"f":-1,"n":"cafe_chair_wood_single","order":12,"w":9.35,"w0":16,"x":43.15,"y":77.36,"z":0},{"f":1,"n":"cafe_sofa_single","order":13,"w":9.44,"w0":16,"x":75.43,"y":64.06,"z":0},{"f":-1,"n":"cafe_sofa_single","order":14,"w":9.44,"w0":16,"x":62.18,"y":64.27,"z":0},{"f":1,"n":"cafe_bookshelf","order":15,"w":11.66,"w0":16,"x":20.77,"y":48.39,"z":0}];function presetItems(r){return r=='咖啡厅'?CAFE_LAYOUT.map(p=>({n:p.n,x:p.x,y:p.y,w:p.w,w0:p.w0,f:p.f,z:p.z,s:byName[p.n].s})):[]}
 if(!placed)placed=presetItems(roomName);
-const PAL_CATS=["客厅", "卧室", "厨房", "餐厅", "浴室", "书房电竞", "阳台", "咖啡厅", "通用装饰", "生活用品", "建筑"];const PAL_ITEMS=ITEMS.filter(i=>PAL_CATS.includes(i.c));catSel=document.getElementById('cat');['全部',...PAL_CATS].forEach(c=>{let n=c=='全部'?PAL_ITEMS.length:PAL_ITEMS.filter(i=>i.c==c).length;catSel.innerHTML+=`<option value="${c}">${c}（${n}）</option>`});
+const CN={"cafe_coffee_counter_corner":"转角操作台","cafe_coffee_counter_straight":"直线咖啡操作台","cafe_coffee_display_cabinet":"咖啡展示柜","cafe_coffee_machine":"咖啡机","cafe_coffee_machine_double":"双头咖啡机","cafe_counter_blackboard":"台面小黑板","cafe_counter_l_shape":"L形收银台","cafe_counter_main":"主收银台","cafe_cup_rack":"咖啡杯架","cafe_cup_storage_rack":"杯子收纳架","cafe_dessert_display_cabinet":"甜品展示柜","cafe_grinder":"磨豆机","cafe_menu_board":"菜单展示牌","cafe_pickup_sign":"点单取餐提示牌","cafe_pour_over_set":"手冲咖啡设备","cafe_syrup_rack":"糖浆收纳架","cafe_bar_stool":"吧台高脚椅","cafe_booth_l_shape":"L形卡座","cafe_booth_long":"长条卡座","cafe_chair_upholstered":"软包餐椅","cafe_chair_wood_double":"双人木椅","cafe_chair_wood_single":"单人木椅","cafe_side_table_small":"小型边几","cafe_sofa_double":"双人沙发","cafe_sofa_single":"单人沙发","cafe_table_four":"四人餐桌","cafe_table_rect_double":"长方形双人桌","cafe_table_round":"圆形咖啡桌","cafe_table_square_large":"大型方桌","cafe_table_square_small":"小型方桌","cafe_window_seat":"窗边座椅","cafe_bookshelf":"独立书架","cafe_decor_ornament":"装饰摆件","cafe_display_rack":"展示架","cafe_floor_lamp":"落地灯","cafe_magazine_rack":"杂志架","cafe_pendant_light":"吊灯","cafe_pendant_light_glass":"玻璃吊灯","cafe_tub_armchair":"桶形扶手椅","cafe_plant_large":"大型绿植","cafe_plant_medium":"中型盆栽","cafe_plant_table_small":"小型桌面植物","cafe_rug":"圆形地毯","cafe_storage_rack":"置物架","cafe_table_lamp":"桌面台灯","cafe_trash_bin_small":"小型垃圾桶","cafe_vase":"花瓶","cafe_wall_art":"装饰画","cafe_wall_clock":"墙面时钟","cafe_wall_lamp":"壁灯","cafe_cleaning_rack":"清洁工具收纳架","cafe_commercial_fridge":"商用冰箱","cafe_cup_washer":"洗杯设备","cafe_dish_cabinet":"餐具收纳柜","cafe_kitchen_workbench":"后厨工作台","cafe_lower_shelf":"下层储物架","cafe_mini_fridge":"小型冷藏柜","cafe_prep_counter":"备餐台","cafe_sink":"水槽","cafe_storage_cabinet":"储物柜","cafe_trash_bin":"垃圾桶","cafe_upper_shelf":"上层置物架","double_bed":"双人床","kids_bed":"儿童床","king_bed":"加大双人床","mattress":"独立床垫","platform_bed":"日式地台床","single_bed":"单人床","sofa_bed":"折叠沙发床","upholstered_bed":"软包床","bedroom_dresser":"四抽屉斗柜","bedside_table":"床头柜","coat_stand":"衣帽架","double_drawer_nightstand":"双抽屉床头柜","open_clothes_rack":"开放式衣架","shoe_cabinet":"鞋柜","six_drawer_dresser":"六抽屉斗柜","sliding_wardrobe":"推拉门衣柜","storage_bench":"床尾收纳凳","wooden_wardrobe":"双开门衣柜","bean_bag_chair":"懒人沙发","bedroom_armchair":"单人休闲椅","bedroom_bench":"床尾长凳","bedroom_desk":"书桌","desk_chair":"书桌椅","modern_vanity_desk":"梳妆台","round_side_table":"小圆边桌","vanity_stool":"梳妆凳","ambient_light":"氛围灯","bedroom_floor_lamp":"落地灯","bedroom_pendant_light":"吊灯","bedroom_wall_lamp":"壁灯","bedside_lamp":"床头台灯","mushroom_lamp":"蘑菇台灯","bedroom_large_plant":"大型绿植","bedroom_small_plant":"小型盆栽","bedroom_vase":"花瓶","bedroom_wall_art":"装饰挂画","bedside_rug":"床边地毯","full_length_mirror":"全身镜","rectangular_rug":"长方形地毯","round_rug":"圆形地毯","round_wall_mirror":"圆形壁挂镜","wall_shelf":"墙面置物架","alarm_clock":"闹钟","book_stack":"书本堆","laundry_basket":"脏衣篮","makeup_organizer":"化妆品收纳盒","perfume_bottle":"香水瓶","photo_frame":"相框","scented_candle":"香薰蜡烛","tissue_box":"纸巾盒","accent_chair":"现代设计感休闲椅","bean_bag_sofa":"懒人沙发","chaise_lounge":"贵妃躺椅","l_shaped_sofa":"L型组合沙发","ottoman":"方形脚凳","single_armchair":"单人休闲沙发椅","three_seater_sofa":"奶油白三人沙发","two_seater_sofa":"奶油白双人沙发","glass_coffee_table":"玻璃茶几","nesting_tables":"组合套几","rectangular_coffee_table":"长方形木质茶几","round_coffee_table":"圆形茶几","side_table":"小型边桌","flat_screen_tv":"超薄电视","floor_speaker":"落地音响","media_cabinet":"影音收纳柜","tv_console":"悬浮式电视柜","wooden_tv_stand":"落地电视柜","display_cabinet":"玻璃展示柜","living_room_bookshelf":"开放式书架","storage_cabinet":"现代收纳柜","wall_shelf_living":"客厅墙面置物架","ceiling_pendant":"现代吊灯","living_floor_lamp":"现代落地灯","living_table_lamp":"茶几台灯","decorative_vase_living":"现代陶瓷花瓶","large_indoor_plant":"大型室内绿植","living_room_rug":"奶油色客厅地毯","round_rug_living":"圆形装饰地毯","small_decor_plant":"小型装饰盆栽","kitchen_bar_counter":"厨房吧台","kitchen_base_cabinet":"浅木色地柜","kitchen_corner_cabinet":"转角橱柜","kitchen_countertop":"浅色石材操作台","kitchen_drawer_cabinet":"多抽屉橱柜","kitchen_glass_cabinet":"玻璃展示橱柜","kitchen_island":"厨房中岛台","kitchen_open_shelf":"开放式厨房置物架","kitchen_wall_cabinet":"奶油白吊柜","built_in_oven":"嵌入式烤箱","dishwasher":"洗碗机","french_door_fridge":"多门冰箱","microwave":"台面微波炉","mini_refrigerator":"小型冰箱","refrigerator":"双门冰箱","washing_machine_kitchen":"厨房洗衣机","air_fryer":"空气炸锅","gas_stove":"现代燃气灶","induction_cooktop":"嵌入式电磁炉","range_hood":"抽油烟机","rice_cooker":"电饭煲","toaster":"多士炉","double_kitchen_sink":"双槽水槽","kitchen_faucet":"现代水龙头","kitchen_sink":"厨房水槽","kitchen_trash_bin":"脚踏式垃圾桶","blender":"搅拌机","coffee_machine":"家用咖啡机","electric_kettle":"电热水壶","stand_mixer":"厨师机","kitchen_stool":"吧台高脚凳","small_kitchen_table":"小型厨房餐桌","kitchen_plant":"厨房绿植","kitchen_spice_rack":"调料架","kitchen_wall_clock":"厨房挂钟","cream_round_dining_table":"奶油白圆形餐桌","large_family_dining_table":"大型家庭餐桌","rectangular_wood_dining_table":"中型长方形原木餐桌","round_wood_dining_table":"小型圆形原木餐桌","wood_cream_dining_table":"原木与奶油白组合餐桌","cream_upholstered_dining_chair":"奶油白软包餐椅","dining_bench":"简约餐厅长凳","fabric_curved_dining_chair":"布艺圆弧靠背餐椅","light_wood_dining_chair":"浅木餐椅","wood_back_dining_chair":"原木靠背餐椅","cream_sideboard":"奶油白餐边柜","glass_display_cabinet":"玻璃门餐具展示柜","light_wood_sideboard":"浅木餐边柜","open_dish_shelf":"矮款开放式餐具架","bowl_chopstick_set":"碗筷餐具组合","ceramic_plate_set":"陶瓷餐盘组合","glass_cup_set":"玻璃水杯组合","linen_table_runner":"亚麻餐桌桌旗","serving_tray":"桌面餐具托盘","cream_pendant_light":"奶油白吊灯","wood_glass_pendant_light":"原木与玻璃组合吊灯","dining_ceramic_vase":"桌面陶瓷花瓶","dining_small_plant":"小型餐厅绿植","dining_wall_art":"墙边装饰画","fruit_plate":"桌面水果摆盘","freestanding_bathtub":"独立式椭圆浴缸","glass_shower_enclosure":"玻璃隔断淋浴房","open_shower":"开放式淋浴区","shower_head_set":"淋浴花洒组合","square_bathtub":"方形现代浴缸","cream_vanity_sink":"单人奶油白洗手台","double_vanity_sink":"双人洗手台","round_ceramic_basin":"圆形陶瓷洗手盆","vessel_sink_cabinet":"台上盆与原木柜组合","wood_vanity_sink":"原木浴室洗手台","modern_toilet":"现代独立式马桶","mop_sink":"小型浴室拖把池","wall_hung_toilet":"壁挂式马桶","cream_wall_cabinet":"奶油白壁挂储物柜","mirror_cabinet":"镜面浴室柜","narrow_storage_cabinet":"窄款浴室收纳柜","wood_open_shelf":"浅木开放式置物架","bath_mat":"浴室地垫","bathroom_laundry_basket":"浴室脏衣篮","toilet_paper_holder":"纸巾架","toiletries_set":"洗浴用品组合","towel_rack":"毛巾架与毛巾","bathroom_plant":"浴室绿植","round_bathroom_mirror":"圆形浴室镜","scented_candle_set":"香薰与蜡烛组合","cream_drawer_desk":"奶油白抽屉办公桌","double_desk":"双人并排办公桌","l_shaped_desk":"L形转角办公桌","light_oak_desk":"浅木色简约办公桌","cream_ergonomic_chair":"奶油白人体工学椅","fabric_office_chair":"柔软布艺休闲办公椅","grey_office_chair":"浅灰色办公椅","wood_office_chair":"原木靠背办公椅","computer_monitor":"桌面电脑显示器","keyboard_mouse_set":"键盘与鼠标组合","laptop":"笔记本电脑","office_desk_lamp":"桌面台灯","printer":"桌面打印机","cream_drawer_cabinet":"奶油白抽屉柜","narrow_office_cabinet":"窄款办公收纳柜","open_bookshelf":"开放式书架","wood_file_cabinet":"浅木色文件柜","books_files_set":"书本与文件组合","calendar_notebook":"桌面日历与记事本","file_storage_box":"文件收纳盒","pen_holder":"桌面笔筒","ceramic_desk_ornament":"桌面陶瓷摆件","office_small_plant":"小型室内绿植","office_wall_art":"简约装饰画","wood_wall_shelf_office":"原木墙面置物架","game_console_black":"黑色游戏机","game_console_white":"白色游戏机","game_controllers":"游戏手柄","gaming_chair":"电竞椅","gaming_desk":"电竞桌","gaming_headset":"电竞耳机","gaming_keyboard_mouse":"电竞键盘鼠标","gaming_pc":"高端电竞主机","handheld_console":"掌上游戏机","rgb_floor_lamp":"RGB落地灯","game_console_black_blackpink":"黑粉游戏机","game_console_white_blackpink":"黑粉白色游戏机","game_controllers_blackpink":"黑粉游戏手柄","gaming_chair_blackpink":"黑粉电竞椅","gaming_desk_blackpink":"黑粉电竞桌","gaming_headset_blackpink":"黑粉电竞耳机","gaming_keyboard_mouse_blackpink":"黑粉键盘鼠标","gaming_pc_blackpink":"黑粉电竞主机","handheld_console_blackpink":"黑粉掌上游戏机","rgb_floor_lamp_blackpink":"黑粉RGB落地灯","arcade_stick":"街机摇杆","figure_shelf":"手办展示架","gaming_bean_bag":"电竞懒人沙发","gaming_mini_fridge":"电竞迷你冰箱","gaming_speakers":"电竞音箱","neon_sign":"霓虹灯牌","racing_wheel":"赛车方向盘","ring_light":"直播补光灯","streaming_mic":"直播麦克风","vr_headset":"VR头显","cream_outdoor_chair":"奶油白户外休闲椅","double_outdoor_sofa":"双人户外沙发","outdoor_bean_bag":"户外懒人沙发","outdoor_side_table":"户外小圆边桌","outdoor_tea_table":"小型户外茶几","rattan_outdoor_chair":"藤编户外椅","rattan_sofa":"双人藤编沙发","rectangular_outdoor_table":"长方形户外餐桌","round_outdoor_table":"圆形原木户外餐桌","sun_lounger":"户外躺椅","wood_bench":"木质长条坐凳","balcony_planter_box":"长方形阳台花箱","flower_plant":"立体花卉盆栽","large_outdoor_plant":"大型落地绿植","medium_potted_plant":"中型盆栽","plant_pot_set":"绿植组合花盆","small_outdoor_tree":"户外小型树木","small_table_plant":"小型桌面盆栽","barbecue_grill":"小型户外烧烤架","cream_parasol":"奶油白遮阳伞","drying_rack":"阳台折叠晾衣架","outdoor_storage_cabinet":"户外储物柜","wood_outdoor_shelf":"木质户外置物架","ceramic_outdoor_ornament":"陶瓷装饰摆件","outdoor_floor_lamp":"户外落地灯","outdoor_fountain":"小型户外喷泉","outdoor_rug":"户外地毯","rattan_lantern":"藤编装饰灯笼","solar_garden_light":"太阳能庭院灯","string_lights":"户外串灯","flower_bouquet":"鲜花花束","large_leaf_plant":"大型阔叶盆栽","medium_floor_plant":"中型落地绿植","rattan_pot_plant":"藤编花盆绿植","small_round_plant":"小型圆盆绿植","succulent_plant":"桌面多肉植物","white_ceramic_vase":"白色陶瓷花瓶","abstract_wall_art":"简约抽象装饰画","cream_wall_painting":"奶油色挂画","minimalist_wall_clock":"极简墙面挂钟","round_decor_mirror":"圆形装饰镜","wood_photo_frame":"原木相框照片","wood_wall_shelf_decor":"原木壁挂置物架","beige_rectangular_rug":"米色长方形地毯","cream_round_rug":"奶油白圆形地毯","floor_cushion":"小型地面坐垫","geometric_rug":"几何图案地毯","rattan_floor_mat":"藤编地垫","cream_floor_lamp":"奶油白落地灯","glass_pendant_light":"玻璃吊灯","rattan_decor_lamp":"藤编装饰灯","small_ambient_lamp":"小型氛围灯","wood_table_lamp":"原木台灯","aroma_diffuser":"香薰瓶","ceramic_vase_set":"陶瓷花瓶组合","decorative_tray":"装饰托盘","glass_candle_holder":"玻璃烛台","small_sculpture":"小型雕塑摆件","wood_storage_box":"原木收纳盒","books_set_decor":"书本摆放组合","ceramic_cups_set":"陶瓷杯具组合","cushion_set":"抱枕组合","folded_blanket":"折叠毛毯","photo_album":"小型装饰相册","rattan_storage_basket":"藤编收纳篮","backpack":"双肩包","coat":"外套","dress":"连衣裙","folded_knit":"折叠针织衫","folded_tshirt":"折叠白色T恤","handbag":"手提包","hat":"帽子","jeans":"牛仔裤","scarf":"围巾","sweater":"毛衣","ankle_boots":"短靴","casual_shoes":"休闲鞋","cotton_slippers":"居家棉拖","high_heels":"高跟鞋","slippers":"拖鞋","white_sneakers":"白色运动鞋","glasses":"眼镜","headphones":"耳机","keys":"钥匙串","laptop_everyday":"笔记本电脑","smartphone":"手机","tablet":"平板电脑","umbrella":"雨伞","wallet":"钱包","watch":"手表","broom":"扫把","bucket":"水桶","cleaning_cloth":"抹布","cleaning_spray":"清洁喷雾瓶","hangers":"衣架组合","laundry_basket_everyday":"洗衣篮","laundry_detergent":"洗衣液","mop":"拖把","trash_bag":"垃圾袋","comb":"梳子","cosmetics_box":"化妆品收纳盒","folded_quilt":"折叠被子","makeup_mirror":"化妆镜","perfume_bottle_everyday":"香水瓶","pillow":"枕头","plush_toy":"毛绒玩具","skincare_bottles":"护肤瓶罐","sleep_mask":"床头眼罩","toothbrush_toothpaste":"牙刷与牙膏","cardboard_box":"纸箱","rain_boots":"雨鞋","shopping_bag":"购物袋","suitcase":"旅行箱","thermos_cup":"保温杯","water_bottle":"水瓶","beige_wall":"浅米色直线墙体","cream_wall":"奶油白直线墙体","glass_partition_wall":"玻璃隔断墙","half_wall":"半高墙","inner_corner_wall":"内凹墙角","left_corner_wall":"左侧墙角","outer_corner_wall":"外凸墙角","right_corner_wall":"右侧墙角","wall_end_cap":"墙体末端封口","wood_panel_wall":"原木装饰墙体","cream_single_door":"奶油白单开门","double_glass_door":"双开玻璃门","double_wood_door":"双开木门","glass_sliding_door":"玻璃推拉门","modern_sliding_door":"现代室内移门","simple_door_frame":"简约门框","wood_single_door":"原木单开门","cream_window_frame":"奶油白窗框","double_glass_window":"双扇玻璃窗","horizontal_window":"长方形横向窗","large_floor_window":"大型落地玻璃窗","small_square_window":"小型方窗","square_floor_window":"方形落地窗","wood_window_frame":"原木窗框","beige_stone_floor":"浅米色石材地板","cream_wood_floor":"奶油白木地板","herringbone_floor":"人字拼木地板","light_oak_floor":"浅橡木地板","terrazzo_floor":"水磨石地板","warm_grey_tile_floor":"暖灰色瓷砖地板","corner_staircase":"转角楼梯","height_transition":"地面高度过渡组件","small_platform":"小型平台","straight_staircase":"直线楼梯","built_in_fireplace":"固定式壁炉","simple_pillar":"简约柱体","wall_niche":"墙面壁龛","wall_trim":"墙面装饰线条","white_skirting":"白色踢脚线","wood_skirting":"原木踢脚线"};function cnName(n){return CN[n]||n}
+const PAL_CATS=["客厅", "卧室", "厨房", "餐厅", "浴室", "书房电竞", "阳台", "咖啡厅", "通用装饰", "生活用品", "建筑"];const PAL_ITEMS=ITEMS.filter(i=>PAL_CATS.includes(i.c));const ROOM_CAT={'客厅':'客厅','卧室':'卧室','厨房':'厨房','餐厅':'餐厅','浴室':'浴室','书房':'书房电竞','书房电竞':'书房电竞','阳台':'阳台','咖啡厅':'咖啡厅'};function syncShopCat(r){cat=ROOM_CAT[r]||cat;var cs=document.getElementById('cat');if(cs)cs.value=cat;var qq=document.getElementById('q');if(qq)qq.value='';if(window.__renderShopTabs)__renderShopTabs();try{pal()}catch(e){}if(document.body.classList.contains('decorate')&&innerWidth<=820){var p=document.getElementById('pal');if(p){p.style.display='grid';p.classList.add('open');document.body.classList.add('shopOpen')}}}catSel=document.getElementById('cat');['全部',...PAL_CATS].forEach(c=>{let n=c=='全部'?PAL_ITEMS.length:PAL_ITEMS.filter(i=>i.c==c).length;catSel.innerHTML+=`<option value="${c}">${c}（${n}）</option>`});
 const roomSel=document.getElementById('roomSel');Object.keys(SHELLS).forEach(r=>roomSel.innerHTML+=`<option ${r==roomName?'selected':''}>${r}</option>`);
 catSel.value=cat;info.textContent='商店 '+PAL_ITEMS.length+' 件 · '+PAL_CATS.length+' 类 · 点地板走路 · 拖家具布置';
 const palEl=document.getElementById('pal'),q=document.getElementById('q'),stage=document.getElementById('stage'),shellEl=document.getElementById('shell');
-function setRoom(r){store[roomName]=placed;roomName=r;store._room=r;placed=store[r]||presetItems(r);sel=null;roomSel.value=r;let gb=document.getElementById('goBtn');if(gb)gb.textContent=r=='咖啡厅'?'🏠 回自己家':'☕ 去咖啡馆';let mg=document.getElementById('mGo');if(mg)mg.textContent=r=='咖啡厅'?'🏠 回家':'☕ 咖啡馆';syncReno();drawShell();resetChar();draw();syncCafe();persist()} function togglePlace(){setRoom(roomName=='咖啡厅'?'客厅':'咖啡厅');toast(roomName=='咖啡厅'?'☕ 到咖啡馆啦，接单赚钱吧':'🏠 回到自己家啦')}
+function setRoom(r){store[roomName]=placed;roomName=r;store._room=r;placed=store[r]||presetItems(r);sel=null;roomSel.value=r;let gb=document.getElementById('goBtn');if(gb)gb.textContent=r=='咖啡厅'?'🏠 回自己家':'☕ 去咖啡馆';let mg=document.getElementById('mGo');if(mg)mg.textContent=r=='咖啡厅'?'🏠 回家':'☕ 咖啡馆';syncReno();drawShell();resetChar();draw();syncCafe();syncShopCat(r);persist()} function togglePlace(){setRoom(roomName=='咖啡厅'?'客厅':'咖啡厅');toast(roomName=='咖啡厅'?'☕ 到咖啡馆啦，接单赚钱吧':'🏠 回到自己家啦')}
 roomSel.onchange=e=>setRoom(e.target.value);
-function pal(){let sc=palEl.scrollTop;palEl.innerHTML='';PAL_ITEMS.filter(i=>(cat=='全部'||i.c==cat)&&(i.n.includes(q.value)||i.c.includes(q.value))).forEach(i=>{let pr=priceOf(i),d=document.createElement('div');d.className='p'+(game().coins<pr?' cant':'');d.innerHTML=`<img loading=lazy decoding=async alt="${i.n}" src="${i.s}"><div>${i.n}</div><div class=price>🪙 ${pr}</div>`;d.title='买下并放进'+roomName;d.onclick=()=>buy(i);palEl.appendChild(d)});palEl.scrollTop=sc}
-catSel.onchange=e=>{cat=e.target.value;pal()};q.oninput=pal;
+function pal(){let sc=palEl.scrollTop;palEl.innerHTML='';PAL_ITEMS.filter(i=>(cat=='全部'||i.c==cat)&&(!q.value||i.n.includes(q.value)||i.c.includes(q.value)||cnName(i.n).includes(q.value))).forEach(i=>{let pr=priceOf(i),d=document.createElement('div');d.className='p'+(game().coins<pr?' cant':'');d.innerHTML=`<img loading=lazy decoding=async alt="${cnName(i.n)}" src="${i.s}"><div class=cnName>${cnName(i.n)}</div><div class=price>🪙 ${pr}</div>`;d.title=cnName(i.n)+' · 买下并放进'+roomName;d.onclick=()=>buy(i);palEl.appendChild(d)});palEl.scrollTop=sc}
+catSel.onchange=e=>{cat=e.target.value;if(window.__renderShopTabs)__renderShopTabs();pal()};q.oninput=pal;
 
 /*CONTROLS-V3*/
 let snapOn=false;
@@ -156,7 +157,7 @@ function syncTools(){let p=cur(),dis=!p;
  if(!p){$('selName').textContent='未选中（点一件素材）';$('scaleVal').textContent='—';$('layerVal').textContent='';$('gridPos').textContent='';return}
  if(!p.w0)p.w0=p.w||16;
  let pct=Math.round((p.w||16)/p.w0*100);
- $('selName').textContent=p.n+(p.paid?' · 卖出返 🪙'+Math.floor(p.paid/2):'');$('scale').value=clamp(pct,20,300);
+ $('selName').textContent=cnName(p.n)+(p.paid?' · 卖出返 🪙'+Math.floor(p.paid/2):'');$('scale').value=clamp(pct,20,300);
  $('scaleVal').textContent='缩放 '+pct+'% · 宽 '+(p.w||16).toFixed(1)+'%';
  $('posX').value=p.x.toFixed(1);$('posY').value=p.y.toFixed(1);
  let g=toGrid(p);$('gridPos').textContent='格 i='+g[0].toFixed(1)+' j='+g[1].toFixed(1);
@@ -222,7 +223,7 @@ function flip(){if(sel==null)return;let p=placed[sel];p.f=(p.f||1)*-1;draw()}
 function toggleBack(){if(sel==null)return;let p=placed[sel];
  if(BACKMAP[p.n]){p.n=BACKMAP[p.n].n;p.s=BACKMAP[FRONTMAP[p.n]].s}
  else if(FRONTMAP[p.n]&&byName[FRONTMAP[p.n]]){p.n=FRONTMAP[p.n];p.s=byName[p.n].s}
- else return;draw()}function del(){if(sel==null)return;let p=placed[sel];placed.splice(sel,1);sel=null;if(p.paid){let back=Math.floor(p.paid/2);game().coins+=back;toast('卖出 '+p.n+'，返还 🪙'+back+'（原价一半）')}else toast('已移除 '+p.n+'（咖啡厅自带/未购买，不返金币）');updateHUD();draw();pal();persist()}
+ else return;draw()}function del(){if(sel==null)return;let p=placed[sel];placed.splice(sel,1);sel=null;if(p.paid){let back=Math.floor(p.paid/2);game().coins+=back;toast('卖出 '+cnName(p.n)+'，返还 🪙'+back+'（原价一半）')}else toast('已移除 '+cnName(p.n)+'（咖啡厅自带/未购买，不返金币）');updateHUD();draw();pal();persist()}
 function save(){persist();toast('💾 已保存：'+roomName+' '+placed.length+' 件 · 🪙'+game().coins)}
 
 /*LAYOUT-EXPORT*/
@@ -435,9 +436,9 @@ function persist(){try{store[roomName]=placed;store._room=roomName;game().char=c
  let clone={};Object.keys(store).forEach(r=>{clone[r]=Array.isArray(store[r])?store[r].map(p=>{let q={...p};delete q.s;return q}):store[r]});
  LS.setItem(K,JSON.stringify(clone))}catch(e){toast('存档失败：浏览器存储空间不足')}}
 function buy(i){let pr=priceOf(i),g=game();
- if(g.coins<pr){toast('🪙 金币不够啦！'+i.n+' 要 '+pr+'，你有 '+g.coins+'，去咖啡厅做咖啡赚钱吧 ☕');return}
+ if(g.coins<pr){toast('🪙 金币不够啦！'+cnName(i.n)+' 要 '+pr+'，你有 '+g.coins+'，去咖啡厅做咖啡赚钱吧 ☕');return}
  g.coins-=pr;placed.push({n:i.n,s:i.s,x:50,y:72,w:16,w0:16,f:1,z:0,paid:pr});sel=placed.length-1;
- toast('🛒 买下 '+i.n+'（-🪙'+pr+'），已放进'+roomName+'，拖到喜欢的位置吧');updateHUD();draw();pal();persist()}
+ toast('🛒 买下 '+cnName(i.n)+'（-🪙'+pr+'），已放进'+roomName+'，拖到喜欢的位置吧');updateHUD();draw();pal();persist()}
 let shopOn=true;
 function toggleShop(){shopOn=!shopOn;palEl.style.display=shopOn?'grid':'none';$('cat').style.display=shopOn?'':'none';q.style.display=shopOn?'':'none';
  $('shopToggle').textContent=shopOn?'🛒 家具商店：开':'🛒 家具商店：关（纯布置）';if(shopOn)pal()}
@@ -752,7 +753,8 @@ catVisible();
  ROOMS.forEach(function(r){var b=document.createElement('button');b.type='button';
   b.textContent=r[0];b.dataset.room=r[1];
   b.onclick=function(){if(typeof setRoom==='function')setRoom(r[1]);syncTabs();
-   ['pal','tools','reno'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.remove('open')})};
+   ['tools','reno'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.remove('open')});
+   if(!(window.__decorateMode&&__decorateMode())){var e=document.getElementById('pal');if(e)e.classList.remove('open')}};
   nav.appendChild(b)});
  hdr.after(nav);
  function syncTabs(){nav.querySelectorAll('button').forEach(function(b){
@@ -806,7 +808,7 @@ body.decorate .it{cursor:grab}
    var palEl=document.getElementById('pal');
    if(palEl)palEl.style.display='grid';
    ['cat','q'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display=''});
-   try{pal()}catch(e){}
+   try{syncShopCat(roomName)}catch(e){try{pal()}catch(e2){}}
    if(innerWidth<=820&&palEl){closeDrawers();palEl.classList.add('open');
     document.body.classList.add('shopOpen');
     var sb=bar&&bar.querySelector('button[data-p="pal"]');if(sb)sb.classList.add('on')}
@@ -848,6 +850,68 @@ body.decorate .it{cursor:grab}
    if(!decorate){e.stopImmediatePropagation();try{syncReno()}catch(err){}}},true)});
  document.body.classList.remove('decorate');
  closeDrawers();
+})();
+</script>
+
+<style>
+/* ===== v6 商店分类标签：装修时常显，跟随房间 ===== */
+#shopTabs{display:none}
+body.decorate #shopTabs{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#3a2e3f;
+ scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center}
+#shopTabs::-webkit-scrollbar{display:none}
+#shopTabs .shopLab{flex:0 0 auto;font-weight:800;color:#ffd9e3;font-size:14px;padding:0 2px}
+#shopTabs button{flex:0 0 auto;min-height:42px;padding:7px 13px;font-size:14px;font-weight:800;
+ background:#ffffff22;color:#fff;border-radius:999px;cursor:pointer;white-space:nowrap}
+#shopTabs button.on{background:#ff8fab;color:#fff;box-shadow:0 4px 12px #ff8fab66}
+#shopTabs button small{opacity:.85;font-weight:700}
+#pal .cnName{font-size:12px;line-height:1.25;word-break:break-all}
+@media(max-width:820px){
+ body.decorate #shopTabs{position:sticky;top:0;z-index:8999}
+ #pal .cnName{font-size:11px}
+}
+</style>
+
+<script>
+/* ===== v6 商店分类标签 ===== */
+(function(){
+ var nav=document.createElement('nav');nav.id='shopTabs';nav.setAttribute('aria-label','家具商店分类');
+ var lab=document.createElement('span');lab.className='shopLab';lab.textContent='🛒 商店';nav.appendChild(lab);
+ var cats=['全部'].concat(typeof PAL_CATS!=='undefined'?PAL_CATS:[]);
+ cats.forEach(function(c){
+  var b=document.createElement('button');b.type='button';b.dataset.cat=c;
+  var n=(typeof PAL_ITEMS!=='undefined')?(c==='全部'?PAL_ITEMS.length:PAL_ITEMS.filter(function(i){return i.c===c}).length):0;
+  b.innerHTML=c+' <small>'+n+'</small>';
+  b.onclick=function(){
+   cat=c;
+   var cs=document.getElementById('cat');if(cs)cs.value=c;
+   var qq=document.getElementById('q');if(qq)qq.value='';
+   renderTabs();
+   var p=document.getElementById('pal');
+   if(p){p.style.display='grid';p.scrollTop=0;
+    if(innerWidth<=820){p.classList.add('open');document.body.classList.add('shopOpen')}}
+   try{pal()}catch(e){}
+   if(p)p.scrollTop=0;
+  };
+  nav.appendChild(b);
+ });
+ var roomTabs=document.getElementById('roomTabs');
+ var roomEl=document.getElementById('room');
+ if(roomTabs&&roomTabs.after)roomTabs.after(nav);
+ else if(roomEl&&roomEl.before)roomEl.before(nav);
+ else document.body.appendChild(nav);
+ var lastCat=null;
+ function renderTabs(){
+  var cur=(typeof cat!=='undefined'?cat:null),changed=(cur!==lastCat);lastCat=cur;
+  nav.querySelectorAll('button').forEach(function(b){
+   var on=(b.dataset.cat===cur);
+   b.classList.toggle('on',on);
+   if(on&&changed&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'});
+  });
+ }
+ window.__renderShopTabs=renderTabs;
+ renderTabs();
+ /* keep highlight in sync even if category changes elsewhere */
+ setInterval(renderTabs,900);
 })();
 </script>
 
