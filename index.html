@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小房间游戏·v6</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小房间游戏·v7</title>
 <style>body{margin:0;font-family:sans-serif;background:#2d3a51;color:#fff}header{padding:10px;display:flex;gap:8px;flex-wrap:wrap}button,select,input{padding:8px;border-radius:10px;border:0}#room{height:50vh;background:linear-gradient(180deg,#54688c,#3d4f73 55%,#33445f);display:flex;align-items:center;justify-content:center;overflow:hidden}#stage{position:relative;height:100%;aspect-ratio:1026/728;max-width:100%;touch-action:none}#shell{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.it{position:absolute;cursor:grab;image-rendering:pixelated;transform-origin:50% 100%}.sel{outline:3px solid #ff8fab}#pal{display:grid;grid-template-columns:repeat(auto-fill,84px);gap:8px;padding:10px;max-height:32vh;overflow:auto}.p{background:#fff2;border-radius:12px;padding:4px;text-align:center;font-size:11px;cursor:pointer}.p img{width:72px;height:72px;object-fit:contain;image-rendering:pixelated}#char{position:absolute;z-index:9999;width:10.03%;aspect-ratio:32/42;image-rendering:pixelated;transform:translate(-50%,-100%);pointer-events:none}
 
 #tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#3a4a68;font-size:13px}
@@ -89,7 +89,7 @@ header button:disabled{opacity:.45;cursor:default} #tools button:disabled,#tools
 <button id=newBtn style="display:none">删掉存档，重新开始</button>
 </div></div>
 <div id=toast></div>
-<header><b>🏠 小房间游戏·v6</b><span id=hud style="font-weight:700;background:#0004;padding:7px 12px;border-radius:999px">🪙 2000</span><button id=goBtn onclick=togglePlace() style="background:#ff8fab;color:#fff;font-weight:800">☕ 去咖啡馆</button><button id=shopToggle onclick=toggleShop()>🛒 家具商店：开</button><button onclick=openCreator(false)>👤 换角色</button><label>房间 <select id=roomSel></select></label><select id=cat></select><input id=q placeholder=搜索><button id=flipBtn onclick=flip() title="只左右镜像，不切换正背面">翻转</button><button id=frontBackBtn onclick=toggleBack() title="只切换正背面，不镜像" disabled>正背面切换</button><button id=delBtn onclick=del()>卖出/删除</button><button onclick=save()>保存</button><button onclick=exportLayout()>导出布局</button><button onclick=importLayout()>导入布局</button><input id=layoutFile type=file accept=".json,application/json" style="display:none"><button onclick=newGame()>重新开始</button><span id=info></span></header>
+<header><b>🏠 小房间游戏·v7</b><span id=hud style="font-weight:700;background:#0004;padding:7px 12px;border-radius:999px">🪙 2000</span><button id=goBtn onclick=togglePlace() style="background:#ff8fab;color:#fff;font-weight:800">☕ 去咖啡馆</button><button id=shopToggle onclick=toggleShop()>🛒 家具商店：开</button><button onclick=openCreator(false)>👤 换角色</button><label>房间 <select id=roomSel></select></label><select id=cat></select><input id=q placeholder=搜索><button id=flipBtn onclick=flip() title="只左右镜像，不切换正背面">翻转</button><button id=frontBackBtn onclick=toggleBack() title="只切换正背面，不镜像" disabled>正背面切换</button><button id=delBtn onclick=del()>卖出/删除</button><button onclick=save()>保存</button><button onclick=exportLayout()>导出布局</button><button onclick=importLayout()>导入布局</button><input id=layoutFile type=file accept=".json,application/json" style="display:none"><button onclick=newGame()>重新开始</button><span id=info></span></header>
 <div id=tools>
 <span class=lab>选中</span><span id=selName>未选中（点一件素材）</span>
 <button id=shrinkBtn onclick="scaleBy(.9)">－ 缩小</button>
@@ -193,12 +193,32 @@ function draw(){stage.querySelectorAll('.it').forEach(e=>e.remove());
  placed.forEach((p,idx)=>{let im=document.createElement('img');im.src=p.s;
   im.className='it'+(idx==sel?' sel':'');
   im.style.cssText=`left:${p.x}%;top:${p.y}%;width:${p.w||16}%;z-index:${depth(p)};transform:translate(-50%,-100%) scaleX(${p.f})`;
-  im.onpointerdown=e=>{e.preventDefault();sel=idx;let r=stage.getBoundingClientRect(),
-   dx=e.clientX-r.left-p.x/100*r.width,dy=e.clientY-r.top-p.y/100*r.height;
-   let mv=ev=>{p.x=clamp((ev.clientX-r.left-dx)/r.width*100,0,100);
-    p.y=clamp((ev.clientY-r.top-dy)/r.height*100,4,100);snapPos(p);draw()};
-   let up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
-   addEventListener('pointermove',mv);addEventListener('pointerup',up);draw()};
+  im.draggable=false;
+  im.onpointerdown=e=>{
+   if(window.__decorateMode&&!__decorateMode())return;
+   e.preventDefault();e.stopPropagation();
+   sel=idx;
+   stage.querySelectorAll('.it').forEach((el,i)=>el.classList.toggle('sel',i==idx));
+   syncTools();
+   let r=stage.getBoundingClientRect(),
+   dx=e.clientX-r.left-p.x/100*r.width,dy=e.clientY-r.top-p.y/100*r.height,
+   pid=e.pointerId,moved=false;
+   try{im.setPointerCapture(pid)}catch(err){}
+   im.style.cursor='grabbing';im.style.zIndex=9500;
+   document.body.classList.add('draggingFurniture');
+   let mv=ev=>{if(ev.pointerId!==pid)return;ev.preventDefault();moved=true;
+    p.x=+clamp((ev.clientX-r.left-dx)/r.width*100,0,100).toFixed(2);
+    p.y=+clamp((ev.clientY-r.top-dy)/r.height*100,4,100).toFixed(2);snapPos(p);
+    /* move THIS element in place: draw() here would remove the touch-captured
+       img from the DOM, firing pointercancel and killing the drag on mobile */
+    im.style.left=p.x+'%';im.style.top=p.y+'%';syncTools()};
+   let up=ev=>{if(ev.pointerId!==pid)return;
+    removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
+    removeEventListener('pointercancel',up);
+    document.body.classList.remove('draggingFurniture');
+    draw();try{persist()}catch(err){}};
+   addEventListener('pointermove',mv,{passive:false});
+   addEventListener('pointerup',up);addEventListener('pointercancel',up)};
   stage.appendChild(im)});syncTools();if(window.__formalReady)scheduleSave()}
 stage.addEventListener('pointerdown',e=>{if(e.target==stage||e.target==shellEl){sel=null;draw()}});
 $('scale').addEventListener('input',e=>{let p=cur();if(!p)return;if(!p.w0)p.w0=p.w||16;
@@ -438,7 +458,7 @@ function persist(){try{store[roomName]=placed;store._room=roomName;game().char=c
 function buy(i){let pr=priceOf(i),g=game();
  if(g.coins<pr){toast('🪙 金币不够啦！'+cnName(i.n)+' 要 '+pr+'，你有 '+g.coins+'，去咖啡厅做咖啡赚钱吧 ☕');return}
  g.coins-=pr;placed.push({n:i.n,s:i.s,x:50,y:72,w:16,w0:16,f:1,z:0,paid:pr});sel=placed.length-1;
- toast('🛒 买下 '+cnName(i.n)+'（-🪙'+pr+'），已放进'+roomName+'，拖到喜欢的位置吧');updateHUD();draw();pal();persist()}
+ toast('🛒 买下 '+cnName(i.n)+'（-🪙'+pr+'），已放进'+roomName+'，拖到喜欢的位置吧');updateHUD();draw();pal();persist();if(innerWidth<=820){palEl.classList.remove('open');document.body.classList.remove('shopOpen')}}
 let shopOn=true;
 function toggleShop(){shopOn=!shopOn;palEl.style.display=shopOn?'grid':'none';$('cat').style.display=shopOn?'':'none';q.style.display=shopOn?'':'none';
  $('shopToggle').textContent=shopOn?'🛒 家具商店：开':'🛒 家具商店：关（纯布置）';if(shopOn)pal()}
@@ -915,3 +935,11 @@ body.decorate #shopTabs{display:flex;gap:6px;overflow-x:auto;padding:8px;backgro
 })();
 </script>
 
+<style>
+/* ===== v7 手机装修拖动修复 ===== */
+#stage,.it{touch-action:none!important}
+.it{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.decorate .it{cursor:grab}
+body.draggingFurniture{overscroll-behavior:none}
+body.draggingFurniture #stage{cursor:grabbing}
+</style>
